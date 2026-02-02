@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nappo Raffale</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <!-- SIDEBAR (Desktop Only) -->
+        <aside class="sidebar desktop-only">
+            <header class="app-header">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fas fa-wallet"></i></div>
+                    <h1>Nappo Raffale</h1>
+                </div>
+            </header>
+
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="transactions"><i class="fas fa-list-ul"></i>
+                    Transazioni</button>
+                <button class="nav-btn" data-tab="accounts"><i class="fas fa-university"></i> Conti</button>
+                <button class="nav-btn" data-tab="categories"><i class="fas fa-tags"></i> Categorie</button>
+                <button class="nav-btn" data-tab="budget"><i class="fas fa-chart-pie"></i> Budget</button>
+                <button class="nav-btn" data-tab="recurring"><i class="fas fa-calendar-check"></i> Ricorrenti</button>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- HEADER (Mobile & Desktop) -->
+            <header class="top-bar">
+                <div class="balance-info">
+                    <span class="label">Saldo Totale</span>
+                    <h2 id="total-balance">€ 0,00</h2>
+                </div>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=User&background=27ae60&color=fff" alt="User">
+                </div>
+            </header>
+
+            <!-- VIEW: TIMELINE (Default) -->
+            <div id="view-transactions" class="view-section active">
+                <div class="timeline-container">
+                    <div class="timeline-summary">
+                        <div class="summary-box income">
+                            <span>Entrate</span>
+                            <p id="total-income">€ 0,00</p>
+                        </div>
+                        <div class="summary-box expense">
+                            <span>Uscite</span>
+                            <p id="total-expense">€ 0,00</p>
+                        </div>
+                        <div class="summary-box planned" style="border: 1px dashed var(--primary-color);">
+                            <span>Previste</span>
+                            <p id="total-planned" style="color: #666;">€ 0,00</p>
+                        </div>
+                    </div>
+
+                    <div id="timeline-list" class="timeline-list">
+                        <!-- Transactions grouped by date injected here -->
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>Nessuna transazione recente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: ACCOUNTS -->
+            <div id="view-accounts" class="view-section hidden">
+                <div class="section-header">
+                    <h3>I Tuoi Conti</h3>
+                    <button id="add-account-btn" class="icon-btn"><i class="fas fa-plus"></i></button>
+                </div>
+                <ul id="accounts-full-list" class="styled-list">
+                    <!-- Accounts injected here -->
+                </ul>
+            </div>
+
+            <!-- VIEW: CATEGORIES -->
+            <div id="view-categories" class="view-section hidden">
+                <div class="section-header">
+                    <h3>Gestione Categorie</h3>
+                    <button id="add-group-btn" class="icon-btn" title="Aggiungi Categoria Principale"><i
+                            class="fas fa-folder-plus"></i></button>
+                </div>
+                <div id="categories-full-list" class="styled-list">
+                    <!-- Categories injected here -->
+                </div>
+            </div>
+
+            <!-- VIEW: BUDGET -->
+            <div id="view-budget" class="view-section hidden">
+                <div class="section-header" style="justify-content: space-between;">
+                    <h3>Gestione Budget</h3>
+                    <button onclick="document.getElementById('modal-budget-settings').classList.remove('hidden')"
+                        class="icon-btn" title="Impostazioni Budget"><i class="fas fa-cog"></i></button>
+                </div>
+
+                <div id="current-budget-card" style="margin-bottom: 20px;">
+                    <!-- Progress bar and current period status injected here -->
+                </div>
+
+                <div class="section-header" style="margin-top:20px;">
+                    <h3>Lista Gestioni Budget</h3>
+                </div>
+                <div id="budget-list-container" class="styled-list" style="margin-bottom:20px;">
+                    <!-- Saved definitions list -->
+                </div>
+
+                <div class="section-header">
+                    <h3>Storico Periodi</h3>
+                </div>
+                <div id="budget-history-list" class="styled-list">
+                    <!-- Past budget periods injected here -->
+                </div>
+            </div>
+
+            <!-- VIEW: RECURRING -->
+            <div id="view-recurring" class="view-section hidden">
+                <div class="section-header">
+                    <h3>Spese Ricorrenti</h3>
+                    <button id="add-recurring-btn" class="icon-btn"><i class="fas fa-plus"></i></button>
+                </div>
+                <div id="recurring-list" class="styled-list">
+                    <!-- Recurring items -->
+                </div>
+            </div>
+
+        </main>
+
+        <!-- BOTTOM NAVIGATION (Mobile Only) -->
+        <nav class="bottom-nav mobile-only">
+            <button class="nav-item active" onclick="switchTab('transactions')">
+                <i class="fas fa-wallet"></i>
+                <span>Transaz.</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('budget')">
+                <i class="fas fa-chart-pie"></i>
+                <span>Budget</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('recurring')">
+                <i class="fas fa-calendar-check"></i>
+                <span>Ricorr.</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('categories')">
+                <i class="fas fa-tags"></i>
+                <span>Categ.</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('accounts')">
+                <i class="fas fa-university"></i>
+                <span>Conti</span>
+            </button>
+        </nav>
+
+        <!-- FAB (Add Transaction) -->
+        <button id="add-btn" class="fab">
+            <i class="fas fa-plus"></i>
+        </button>
+
+    </div>
+    <!-- END APP LAYOUT -->
+
+    <!-- ADD TRANSACTION MODAL -->
+    <div id="modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">Aggiungi</h2>
+                <button id="close-modal-btn" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="transaction-form">
+                <!-- Amount Input (Big) -->
+                <div class="amount-input-wrapper">
+                    <span class="currency">€</span>
+                    <input type="number" id="amount" placeholder="0" step="0.01" required>
+                </div>
+
+                <!-- Category Selector (Searchable) -->
+                <div class="form-row" id="category-row">
+                    <div class="icon-placeholder" id="selected-cat-icon-wrapper"><i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="input-data" style="position:relative;">
+                        <label>Categoria</label>
+                        <div id="category-search-container" class="search-select-container">
+                            <input type="text" id="category-search" placeholder="Cerca categoria..."
+                                style="width:100%; border:none; border-bottom:1px solid #eee; padding:5px 0; font-family:inherit; font-size:1rem; outline:none;">
+                            <div id="category-dropdown" class="search-dropdown hidden"></div>
+                            <input type="hidden" id="category" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-row">
+                    <div class="icon-placeholder"><i class="fas fa-align-left"></i></div>
+                    <div class="input-data">
+                        <label>Note</label>
+                        <input type="text" id="description" placeholder="Aggiungi nota">
+                    </div>
+                </div>
+
+                <!-- Date & Account -->
+                <div class="form-row">
+                    <div class="icon-placeholder"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="input-data">
+                        <label>Data</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="icon-placeholder"><i class="fas fa-wallet"></i></div>
+                    <div class="input-data">
+                        <label>Conto</label>
+                        <select id="account-id" required></select>
+                    </div>
+                </div>
+
+                <!-- Type Toggle (Hidden logic primarily, styled as Tabs) -->
+                <div class="type-tabs">
+                    <div class="type-tab expense active" data-type="expense">Uscita</div>
+                    <div class="type-tab income" data-type="income">Entrata</div>
+                    <div class="type-tab transfer" data-type="transfer">Trasferim.</div>
+                </div>
+
+                <!-- Hidden To Account for Transfer -->
+                <div class="form-row hidden" id="to-account-row">
+                    <div class="icon-placeholder"><i class="fas fa-arrow-right"></i></div>
+                    <div class="input-data">
+                        <label>Verso Conto</label>
+                        <select id="to-account-id"></select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save">SALVA</button>
+                <input type="hidden" id="selected-type" value="expense">
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-icon-picker" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Nuova Categoria</h2>
+                <button id="close-icon-picker" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="picker-content" style="padding:20px; overflow-y:auto; flex:1;">
+                <div class="form-group">
+                    <label style="display:block; margin-bottom:5px; font-weight:600;">Nome Categoria</label>
+                    <input type="text" id="new-cat-name" placeholder="Es. Palestra"
+                        style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:1rem;">
+                </div>
+
+                <label style="display:block; margin:15px 0 10px; font-weight:600;">Scegli Icona</label>
+                <div class="icons-grid" id="icons-grid"
+                    style="display:grid; grid-template-columns: repeat(5, 1fr); gap:10px;">
+                    <!-- Icons injected here -->
+                </div>
+
+                <input type="hidden" id="target-group-id">
+            </div>
+
+            <!-- Fixed Footer -->
+            <div class="modal-footer" style="padding:20px; border-top:1px solid #eee; background:white;">
+                <button id="confirm-add-cat" class="btn-save" style="margin-top:0;">SALVA</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-recurring" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-rec-title">Nuova Ricorrenza</h2>
+                <button id="close-modal-rec" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="recurring-form">
+                <div class="amount-input-wrapper">
+                    <span class="currency">€</span>
+                    <input type="number" id="rec-amount" placeholder="0" step="0.01" required>
+                </div>
+                <div class="form-row">
+                    <div class="icon-placeholder"><i class="fas fa-question-circle"></i></div>
+                    <div class="input-data">
+                        <label>Categoria</label>
+                        <select id="rec-category" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="icon-placeholder"><i class="fas fa-align-left"></i></div>
+                    <div class="input-data">
+                        <label>Nota</label>
+                        <input type="text" id="rec-description" placeholder="Es. Affitto">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="icon-placeholder"><i class="fas fa-wallet"></i></div>
+                    <div class="input-data">
+                        <label>Conto</label>
+                        <select id="rec-account-id" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="icon-placeholder"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="input-data">
+                        <label>Prima Scadenza</label>
+                        <input type="date" id="rec-date" required>
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top: 10px;">
+                    <div class="icon-placeholder"><i class="fas fa-redo"></i></div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="rec-repeat" style="width: auto;" checked>
+                        <label for="rec-repeat" style="font-weight: 600; cursor: pointer;">Ripeti ogni mese</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-save">SALVA</button>
+                <input type="hidden" id="rec-id">
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-budget-settings" class="modal-overlay hidden">
+        <div class="modal" style="height:auto; max-height:80vh;">
+            <div class="modal-header">
+                <h2>Impostazioni Budget</h2>
+                <button id="close-budget-settings" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="padding:20px;">
+                <p style="margin-bottom:20px; color:#666; font-size:0.9rem;">Definisci i tuoi periodi di budget. L'app
+                    userà quello corrispondente alla data odierna.</p>
+
+                <input type="hidden" id="budget-id">
+
+                <div class="form-group" style="margin-bottom:20px; display:flex; gap:15px;">
+                    <div style="flex:1;">
+                        <label style="display:block; margin-bottom:5px; font-weight:600;">Inizio Periodo</label>
+                        <input type="date" id="budget-start-date"
+                            style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; background:white; font-family:inherit;">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="display:block; margin-bottom:5px; font-weight:600;">Fine Periodo</label>
+                        <input type="date" id="budget-end-date"
+                            style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; background:white; font-family:inherit;">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label style="display:block; margin-bottom:10px; font-weight:600;">Budget per Categoria</label>
+                    <div style="display:flex; gap:10px; margin-bottom:10px;">
+                        <select id="budget-cat-select"
+                            style="flex:1; padding:8px; border:1px solid #ddd; border-radius:8px; background:white;">
+                            <!-- Categories injected here -->
+                        </select>
+                        <input type="number" id="budget-cat-amount" placeholder="0.00"
+                            style="width:100px; padding:8px; border:1px solid #ddd; border-radius:8px;">
+                        <button type="button" id="add-cat-budget-btn" class="btn-save"
+                            style="margin:0; width:auto; padding:0 15px;"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <div id="budget-cat-list"
+                        style="max-height:150px; overflow-y:auto; border:1px solid #eee; border-radius:8px; padding:10px; background:#f9f9f9;">
+                        <!-- List of category budgets -->
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label style="display:block; margin-bottom:5px; font-weight:600;">Importo Totale Budget (€)</label>
+                    <input type="number" id="budget-total-amount" placeholder="0.00" step="0.01"
+                        style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:1.1rem; font-weight:bold;">
+                    <small style="color:#999;">Il budget totale deve essere >= alla somma dei budget categoria.</small>
+                </div>
+
+                <button id="save-budget-settings" class="btn-save" style="margin-top:10px;">SALVA E APPLICA</button>
+
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="main.js?v=29"></script>
+</body>
+
+</html>
